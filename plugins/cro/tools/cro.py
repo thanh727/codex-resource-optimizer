@@ -390,4 +390,6 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.stdout.reconfigure(newline="\n")
+    sys.stderr.reconfigure(newline="\n")
     sys.exit(main())

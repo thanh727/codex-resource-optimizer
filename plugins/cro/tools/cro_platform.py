@@ -10,6 +10,8 @@ import stat
 # not expose FILE_FLAG_OPEN_REPARSE_POINT in win32con.
 OPEN_REPARSE_POINT = 0x00200000
 BACKUP_SEMANTICS = 0x02000000
+FILE_READ_ATTRIBUTES = 0x80
+WINDOWS_ADMINISTRATORS = "S-1-5-32-544"
 
 
 def _windows_acl(path=None, fd=None):
@@ -26,13 +28,19 @@ def _windows_acl(path=None, fd=None):
     token = win32security.OpenProcessToken(win32api.GetCurrentProcess(), win32con.TOKEN_QUERY)
     try:
         user, _ = win32security.GetTokenInformation(token, win32security.TokenUser)
+        default_owner = win32security.GetTokenInformation(token, win32security.TokenOwner)
     finally:
         token.Close()
     owner = descriptor.GetSecurityDescriptorOwner()
     acl = descriptor.GetSecurityDescriptorDacl()
-    if owner != user or acl is None:
-        raise PermissionError("expected user-owned Windows state with a discretionary ACL")
-    trusted = {win32security.ConvertSidToStringSid(user), "S-1-5-18", "S-1-5-32-544"}
+    if acl is None or owner is None:
+        raise PermissionError("Windows state requires an owner and a discretionary ACL")
+    admin_owned = (owner == default_owner
+                   and win32security.ConvertSidToStringSid(owner) == WINDOWS_ADMINISTRATORS
+                   and win32security.CheckTokenMembership(None, owner))
+    if owner != user and not admin_owned:
+        raise PermissionError("Windows state owner differs from the current user and active token owner")
+    trusted = {win32security.ConvertSidToStringSid(user), "S-1-5-18", WINDOWS_ADMINISTRATORS}
     for index in range(acl.GetAceCount()):
         header, _, *fields = acl.GetAce(index)
         if header[0] == win32security.ACCESS_DENIED_ACE_TYPE:
@@ -156,7 +164,7 @@ def hold_windows_directories(path):
         for part in (*reversed(path.parents), path):
             try:
                 handle = win32file.CreateFile(
-                    str(part), win32con.FILE_READ_ATTRIBUTES,
+                    str(part), FILE_READ_ATTRIBUTES,
                     win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE, None,
                     win32con.OPEN_EXISTING, OPEN_REPARSE_POINT | BACKUP_SEMANTICS, None,
                 )
