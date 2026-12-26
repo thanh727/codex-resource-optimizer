@@ -1,6 +1,6 @@
 """Versions attached to new observations and evaluation reports."""
 
-VERSION = "0.2.4"
+VERSION = "0.2.5"
 POLICY_REVISION = "cro-first-1"
 EVALUATION_SCHEMA = 2
 BENCHMARK_VERSION = "cro007-1"

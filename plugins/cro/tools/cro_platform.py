@@ -23,8 +23,11 @@ def _windows_acl(path=None, fd=None):
         descriptor = win32security.GetNamedSecurityInfo(str(path), win32security.SE_FILE_OBJECT, flags)
     else:
         descriptor = win32security.GetSecurityInfo(msvcrt.get_osfhandle(fd), win32security.SE_FILE_OBJECT, flags)
-    with win32security.OpenProcessToken(win32api.GetCurrentProcess(), win32con.TOKEN_QUERY) as token:
+    token = win32security.OpenProcessToken(win32api.GetCurrentProcess(), win32con.TOKEN_QUERY)
+    try:
         user, _ = win32security.GetTokenInformation(token, win32security.TokenUser)
+    finally:
+        token.Close()
     owner = descriptor.GetSecurityDescriptorOwner()
     acl = descriptor.GetSecurityDescriptorDacl()
     if owner != user or acl is None:

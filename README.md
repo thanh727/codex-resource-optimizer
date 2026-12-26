@@ -1,6 +1,6 @@
 # Codex Resource Optimizer (CRO)
 
-CRO v0.2.4 Open Beta provides a Codex skill and command line tools for selecting evidence,
+CRO v0.2.5 Open Beta provides a Codex skill and command line tools for selecting evidence,
 summarizing execution logs, and examining local resource use. CRO Observe can
 collect allowlisted local metrics and provide CRO-FIRST guidance at session
 startup. Standalone retrieval and the collector use no model. Authorized
@@ -114,7 +114,7 @@ source validation, duplicate detection and budget semantics.
 | Windows native | Verification pending. File and lock support is in development. Some worker paths still require POSIX facilities. |
 | Linux native | Verification pending. Standalone retrieval and the Codex package are available for evaluation. |
 
-Download the versioned archive from the [v0.2.4 release](https://github.com/thanh727/codex-resource-optimizer/releases/tag/v0.2.4),
+Download the versioned archive from the [v0.2.5 release](https://github.com/thanh727/codex-resource-optimizer/releases/tag/v0.2.5),
 verify its SHA-256, extract it to a permanent user directory, and run the
 marketplace commands above from that directory. The [install guide](docs/INSTALL.md)
 covers removal, rollback and opt-in CRO-FIRST recovery.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.5
+
+- Serialize activation receipt writes with a bounded SQLite wait.
+- Fix native Windows file flags, security token disposal and checkpoint directory traversal.
+- Preserve runtime protections when a runner cannot provide the native sandbox.
+
 ## 0.2.4
 
 - Add opt-in, bounded refresh for a missing, stale or degraded collector at Codex startup.
