@@ -1,0 +1,13 @@
+{
+  "name": "codex-resource-optimizer",
+  "version": "0.2.4",
+  "channel": "open-beta",
+  "license": "MIT",
+  "repository": "https://github.com/thanh727/codex-resource-optimizer",
+  "plugin": "cro@cro-local",
+  "verification": {
+    "macos-arm64": "local-regression-and-native-codex-package-verified",
+    "windows-native": "pending",
+    "linux-native": "pending"
+  }
+}

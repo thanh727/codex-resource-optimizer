@@ -1,0 +1,19 @@
+test_handles_error (sample.Suite.test_handles_error) ... ok
+test_incomplete (sample.Suite.test_incomplete) ... ERROR
+test_optional (sample.Suite.test_optional) ... skipped 'fixture'
+======================================================================
+ERROR: test_incomplete (sample.Suite.test_incomplete)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "fixture.py", line 1, in test_incomplete
+PermissionError: fixture loopback denied
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "fixture.py", line 2, in test_incomplete
+RuntimeError: fixture operation failed
+----------------------------------------------------------------------
+Ran 3 tests in 0.210s
+
+FAILED (errors=1, skipped=1)

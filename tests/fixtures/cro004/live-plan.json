@@ -1,0 +1,32 @@
+{
+  "schema": "cro-live-benchmark-1",
+  "pairs": [
+    {
+      "id": "fixture-1",
+      "A": {
+        "method": "direct",
+        "conditions": {
+          "task": "synthetic-log-review",
+          "input_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "model": "example-model",
+          "reasoning": "high",
+          "quality_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "cache_condition": "cold"
+        },
+        "measurements": null
+      },
+      "B": {
+        "method": "cro_assisted",
+        "conditions": {
+          "task": "synthetic-log-review",
+          "input_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "model": "example-model",
+          "reasoning": "high",
+          "quality_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "cache_condition": "cold"
+        },
+        "measurements": null
+      }
+    }
+  ]
+}

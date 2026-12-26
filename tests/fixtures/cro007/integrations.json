@@ -1,0 +1,7 @@
+[
+  {"package":"SEB","task":"evidence-review","capabilities":["scientific_reasoning","independent_scientific_review"],"quality_gates":["evidence_trace","independent_acceptance"],"independent":true,"mode":"DELEGATE"},
+  {"package":"EB","task":"manuscript-review","capabilities":["scientific_manuscript_writing","academic_writing"],"quality_gates":["factual_consistency","editorial_acceptance"],"independent":true,"mode":"DELEGATE"},
+  {"package":"APS","task":"design-review","capabilities":["presentation_design","visual_reasoning"],"quality_gates":["legibility","layout_acceptance"],"independent":false,"mode":"IN_PLACE"},
+  {"package":"SciRIC-COM","task":"creative-validation","capabilities":["art_direction","perspective_evaluation","image_generation"],"quality_gates":["creative_brief","independent_visual_review"],"independent":true,"mode":"DELEGATE"},
+  {"package":"BSS","task":"pipeline-fixture","capabilities":["software_engineering","deterministic_data_processing","quality_assurance"],"quality_gates":["regression_acceptance","provenance"],"independent":false,"mode":"LOCAL"}
+]

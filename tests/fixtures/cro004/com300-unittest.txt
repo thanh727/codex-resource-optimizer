@@ -1,0 +1,13 @@
+test_first (sample.Suite.test_first) ... ok
+test_render (sample.Suite.test_render) ... 2026-01-01 00:00:01.001 python[100:1] 2026-01-01 00:00:01.000001 [W:onnxruntime:Default, fake.cc:10 run()] Example warning
+2026-01-01 00:00:02.001 python[101:1] 2026-01-01 00:00:02.000001 [W:onnxruntime:Default, fake.cc:10 run()] Example warning
+2026-01-01 00:00:03.001 python[102:1] 2026-01-01 00:00:03.000001 [W:onnxruntime:Default, fake.cc:10 run()] Example warning
+2026-01-01 00:00:04.001 python[103:1] 2026-01-01 00:00:04.000001 [W:onnxruntime:Default, fake.cc:10 run()] Example warning
+2026-01-01 00:00:05.001 python[104:1] 2026-01-01 00:00:05.000001 [W:onnxruntime:Default, fake.cc:10 run()] Example warning
+ok
+test_last (sample.Suite.test_last) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.300s
+
+OK

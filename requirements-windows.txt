@@ -1,0 +1,3 @@
+# CPython 3.13 or later. Installed externally and not vendored in CRO.
+pywin32==310
+tzdata==2025.2

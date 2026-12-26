@@ -1,0 +1,11 @@
+{
+  "range_reuse": {
+    "prior_ranges": ["1-9", "10-20"],
+    "request": "8-12",
+    "changed_line": 10
+  },
+  "cap_cases": [
+    {"output_bytes": 5592, "limit": 10000, "near": false},
+    {"output_bytes": 5592, "limit": 6000, "near": true}
+  ]
+}

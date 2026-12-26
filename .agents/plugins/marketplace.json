@@ -1,0 +1,1 @@
+{"name":"cro-local","plugins":[{"name":"cro","source":{"source":"local","path":"./plugins/cro"},"policy":{"installation":"AVAILABLE","authentication":"ON_INSTALL"},"category":"Productivity"}]}
