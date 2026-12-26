@@ -112,8 +112,11 @@ def registration_cycle(candidate, workspace, home):
     prior = (home / "hooks.json").read_bytes() if (home / "hooks.json").exists() else None
 
     def call(*args):
-        return subprocess.run([sys.executable, "-B", str(script), "--state", str(registry), *args],
-                              check=True, timeout=15, text=True, capture_output=True).stdout
+        result = subprocess.run([sys.executable, "-B", str(script), "--state", str(registry), *args],
+                                timeout=15, text=True, capture_output=True)
+        if result.returncode:
+            raise RuntimeError(result.stderr.strip())
+        return result.stdout
 
     call("prepare-global", "--observe-state", str(state), "--recovery-codex-home", str(home))
     definitions = json.loads(call("hook-config"))["hooks"]

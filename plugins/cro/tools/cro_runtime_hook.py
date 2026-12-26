@@ -67,7 +67,7 @@ def journal(state):
         private_regular(path, fd)
     finally:
         os.close(fd)
-    with closing(sqlite3.connect(path, timeout=0.025)) as db, db:
+    with closing(sqlite3.connect(path, timeout=0.2)) as db, db:
         db.execute("PRAGMA trusted_schema=OFF")
         yield db
 
@@ -75,8 +75,8 @@ def journal(state):
 def record(state, event, binding):
     now = int(time.time())
     with journal(state) as db:
-        db.execute("CREATE TABLE IF NOT EXISTS receipts (binding BLOB UNIQUE, event TEXT, at INTEGER)")
         db.execute("BEGIN IMMEDIATE")
+        db.execute("CREATE TABLE IF NOT EXISTS receipts (binding BLOB UNIQUE, event TEXT, at INTEGER)")
         db.execute("DELETE FROM receipts WHERE at < ?", (now - RETENTION_SECONDS,))
         if db.execute("SELECT COUNT(*) FROM receipts").fetchone()[0] >= MAX_EVENTS:
             return False
@@ -125,6 +125,7 @@ def activation_receipt(state, session, actor, stage, outcome, decision):
     if isinstance(decision, dict):
         decision = json.dumps(decision, separators=(",", ":"))
     with journal(state) as db:
+        db.execute("BEGIN IMMEDIATE")
         db.execute("""CREATE TABLE IF NOT EXISTS activations (
             id INTEGER PRIMARY KEY AUTOINCREMENT, session TEXT NOT NULL, actor TEXT NOT NULL,
             stage TEXT NOT NULL, version TEXT NOT NULL, at INTEGER NOT NULL,
@@ -132,7 +133,6 @@ def activation_receipt(state, session, actor, stage, outcome, decision):
             plan_issued INTEGER NOT NULL)""")
         db.execute("""CREATE INDEX IF NOT EXISTS activation_lookup
                       ON activations(session, actor, version, id)""")
-        db.execute("BEGIN IMMEDIATE")
         db.execute("DELETE FROM activations WHERE at < ?", (now - RETENTION_SECONDS,))
         scope = (session, actor, VERSION)
         previous = db.execute("""SELECT stage,outcome FROM activations

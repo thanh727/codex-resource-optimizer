@@ -1,9 +1,15 @@
 """Native file and lock operations for CRO private state."""
 
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 import os
 from pathlib import Path
 import stat
+
+
+# Windows CreateFileW flags from the Windows SDK. Older pywin32 builds do
+# not expose FILE_FLAG_OPEN_REPARSE_POINT in win32con.
+OPEN_REPARSE_POINT = 0x00200000
+BACKUP_SEMANTICS = 0x02000000
 
 
 def _windows_acl(path=None, fd=None):
@@ -91,7 +97,7 @@ def open_regular(path, flags=os.O_RDONLY, mode=0o600):
     try:
         handle = win32file.CreateFile(
             str(path), access, win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE | win32con.FILE_SHARE_DELETE,
-            None, disposition, win32con.FILE_FLAG_OPEN_REPARSE_POINT, None,
+            None, disposition, OPEN_REPARSE_POINT, None,
         )
     except pywintypes.error as exc:
         if exc.winerror in (2, 3):
@@ -133,3 +139,30 @@ def exclusive_lock(path):
         yield
     finally:
         os.close(fd)
+
+
+@contextmanager
+def hold_windows_directories(path):
+    """Pin the directory chain against replacement while opening an input."""
+    import pywintypes
+    import win32con
+    import win32file
+
+    path = Path(os.path.abspath(path))
+    with ExitStack() as handles:
+        for part in (*reversed(path.parents), path):
+            try:
+                handle = win32file.CreateFile(
+                    str(part), win32con.FILE_READ_ATTRIBUTES,
+                    win32con.FILE_SHARE_READ | win32con.FILE_SHARE_WRITE, None,
+                    win32con.OPEN_EXISTING, OPEN_REPARSE_POINT | BACKUP_SEMANTICS, None,
+                )
+            except pywintypes.error as exc:
+                if exc.winerror in (2, 3):
+                    raise FileNotFoundError(part) from exc
+                raise OSError("Windows could not pin the input directory") from exc
+            handles.callback(handle.Close)
+            attrs = win32file.GetFileInformationByHandle(handle)[0]
+            if attrs & stat.FILE_ATTRIBUTE_REPARSE_POINT or not attrs & stat.FILE_ATTRIBUTE_DIRECTORY:
+                raise PermissionError("expected a real directory in the workspace chain")
+        yield

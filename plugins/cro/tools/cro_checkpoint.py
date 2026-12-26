@@ -3,6 +3,8 @@
 import hashlib
 import json
 import os
+
+from cro_platform import hold_windows_directories, open_regular
 from pathlib import Path
 import re
 import stat
@@ -39,6 +41,10 @@ def _inside_digest(workspace, relative):
     path = Path(relative)
     if path.is_absolute() or ".." in path.parts or not path.parts:
         raise ValueError("checkpoint reference escapes workspace")
+    if os.name == "nt":
+        target = workspace / path
+        with hold_windows_directories(target.parent):
+            return _hash_source(open_regular(target), path=target)
     descriptor = os.open(workspace, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         for component in path.parts[:-1]:
@@ -46,22 +52,32 @@ def _inside_digest(workspace, relative):
             os.close(descriptor)
             descriptor = child
         source = os.open(path.parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=descriptor)
-        with os.fdopen(source,"rb") as stream:
-            before = os.fstat(stream.fileno())
-            if not stat.S_ISREG(before.st_mode) or before.st_size > SOURCE_LIMIT:
-                raise ValueError("checkpoint reference is not a bounded regular file")
-            sha, size = hashlib.sha256(), 0
-            while data := stream.read(131072):
-                size += len(data)
-                if size > SOURCE_LIMIT:
-                    raise ValueError("checkpoint reference exceeds source limit")
-                sha.update(data)
-            after = os.fstat(stream.fileno())
-            if (before.st_size,before.st_mtime_ns,before.st_ctime_ns)!=(after.st_size,after.st_mtime_ns,after.st_ctime_ns):
-                raise ValueError("checkpoint reference changed during verification")
-            return sha.hexdigest()
+        return _hash_source(source)
     finally:
         os.close(descriptor)
+
+
+def _hash_source(source, *, path=None):
+    with os.fdopen(source,"rb") as stream:
+        before = os.fstat(stream.fileno())
+        if not stat.S_ISREG(before.st_mode) or before.st_size > SOURCE_LIMIT:
+            raise ValueError("checkpoint reference is not a bounded regular file")
+        sha, size = hashlib.sha256(), 0
+        while data := stream.read(131072):
+            size += len(data)
+            if size > SOURCE_LIMIT:
+                raise ValueError("checkpoint reference exceeds source limit")
+            sha.update(data)
+        after = os.fstat(stream.fileno())
+        if (before.st_size,before.st_mtime_ns,before.st_ctime_ns)!=(after.st_size,after.st_mtime_ns,after.st_ctime_ns):
+            raise ValueError("checkpoint reference changed during verification")
+        if path is not None:
+            current = path.lstat()
+            if (current.st_dev, current.st_ino, current.st_mtime_ns, current.st_ctime_ns) != (
+                    after.st_dev, after.st_ino, after.st_mtime_ns, after.st_ctime_ns):
+                raise ValueError("checkpoint reference changed during verification")
+        return sha.hexdigest()
+
 
 
 def prepare(record, workspace):

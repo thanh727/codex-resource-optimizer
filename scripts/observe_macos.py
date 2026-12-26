@@ -4,7 +4,6 @@ import argparse
 from contextlib import closing, contextmanager
 from contextlib import suppress
 from datetime import datetime
-import fcntl
 import json
 import os
 from pathlib import Path
@@ -22,6 +21,7 @@ from cro_observe_store import ZONE, atomic_write, connect, private_directory, de
 from cro_version import POLICY_REVISION
 from cro_evolution import ensure
 from cro_release_profile import MARKER, PROFILE
+from cro_platform import exclusive_lock
 
 LABEL = "org.local.cro-observe"
 PLAN = "pending-cro-upgrade.json"
@@ -101,6 +101,8 @@ def verify_cache(source, target):
 
 
 def launcher(action, path):
+    if sys.platform != "darwin":
+        raise ValueError("LaunchAgent deployment requires macOS")
     domain = f"gui/{os.getuid()}"
     args = ([domain, str(path)] if action == "bootstrap" else [f"{domain}/{LABEL}"])
     return subprocess.run(["launchctl", action, *args], check=action != "bootout",
@@ -231,13 +233,8 @@ def note_deployment(state, version, action):
         return at
 
 
-@contextmanager
 def deployment_lock(state):
-    flags = os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW | os.O_NONBLOCK
-    fd = os.open(private_directory(state) / "deployment.lock", flags, 0o600)
-    with os.fdopen(fd, "rb") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        yield
+    return exclusive_lock(private_directory(state) / "deployment.lock")
 
 
 def phase(state, plan, name):
